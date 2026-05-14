@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>카카오페이 비즈니스 모델 심층 분석</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+    background: #0d0d0d;
+    color: #f5f5f5;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #FFEB00 0%, #FFE100 100%);
+    color: #000;
+    padding: 120px 24px 100px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -10%;
+    width: 600px; height: 600px;
+    background: rgba(0,0,0,0.04);
+    border-radius: 50%;
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    background: #000;
+    color: #FFEB00;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: 56px;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .hero p {
+    font-size: 19px;
+    color: #333;
+    font-weight: 500;
+    position: relative;
+  }
+  .hero-meta {
+    margin-top: 48px;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .hero-meta-item { text-align: left; }
+  .hero-meta-label {
+    font-size: 12px;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .hero-meta-value { font-size: 16px; font-weight: 700; color: #000; }
+
+  /* TEAM CHIP */
+  .team-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 24px;
+    position: relative;
+  }
+  .team-chip {
+    background: rgba(0,0,0,0.08);
+    color: #000;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 100px 24px;
+    border-bottom: 1px solid #1a1a1a;
+  }
+  .section-eyebrow {
+    display: inline-block;
+    color: #FFEB00;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .section-author {
+    display: inline-block;
+    background: #1f1f1f;
+    color: #aaa;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-left: 12px;
+    border: 1px solid #333;
+  }
+  .section-title {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.2;
+    margin-bottom: 24px;
+    color: #fff;
+  }
+  .section-sub {
+    font-size: 17px;
+    color: #999;
+    max-width: 760px;
+    margin-bottom: 56px;
+  }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .kpi-card {
+    background: #1a1a1a;
+    border-radius: 16px;
+    padding: 32px 24px;
+    border: 1px solid #262626;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .kpi-card:hover { transform: translateY(-4px); border-color: #FFEB00; }
+  .kpi-label { font-size: 13px; color: #888; margin-bottom: 12px; letter-spacing: 0.5px; }
+  .kpi-value { font-size: 36px; font-weight: 800; color: #FFEB00; line-height: 1; margin-bottom: 8px; }
+  .kpi-delta { font-size: 14px; color: #4ade80; font-weight: 600; }
+  .kpi-delta.red { color: #f87171; }
+  .kpi-note { font-size: 12px; color: #666; margin-top: 8px; }
+
+  /* AXIS / 3-COL */
+  .axis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+  }
+  .axis-card {
+    background: #161616;
+    border-radius: 20px;
+    padding: 36px 30px;
+    border-top: 4px solid #FFEB00;
+    position: relative;
+  }
+  .axis-card.gold { border-top-color: #FFEB00; }
+  .axis-card.silver { border-top-color: #c0c0c0; }
+  .axis-card.bronze { border-top-color: #cd7f32; }
+  .axis-num { font-size: 13px; color: #FFEB00; font-weight: 700; margin-bottom: 8px; }
+  .axis-title { font-size: 24px; font-weight: 800; margin-bottom: 16px; color: #fff; }
+  .axis-tag {
+    display: inline-block;
+    background: #262626;
+    color: #ccc;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .axis-desc { color: #aaa; font-size: 15px; margin-bottom: 20px; }
+  .axis-stats {
+    border-top: 1px solid #262626;
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .axis-stat { display: flex; justify-content: space-between; font-size: 14px; }
+  .axis-stat-key { color: #888; }
+  .axis-stat-val { color: #fff; font-weight: 700; }
+
+  /* COMP TABLE */
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #141414;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-top: 20px;
+  }
+  .comp-table th, .comp-table td {
+    padding: 18px 20px;
+    text-align: left;
+    border-bottom: 1px solid #262626;
+    font-size: 15px;
+  }
+  .comp-table th {
+    background: #1f1f1f;
+    color: #FFEB00;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  .comp-table td:first-child { color: #888; font-weight: 600; }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .badge-1st {
+    background: #FFEB00;
+    color: #000;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-left: 6px;
+  }
+
+  /* BAR */
+  .bar-comparison {
+    background: #141414;
+    border-radius: 16px;
+    padding: 32px;
+    margin-top: 20px;
+  }
+  .bar-row { margin-bottom: 24px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .bar-name { color: #fff; font-weight: 600; }
+  .bar-value { color: #FFEB00; font-weight: 700; }
+  .bar-track {
+    background: #262626;
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FFEB00, #FFD500);
+    border-radius: 6px;
+    transition: width 1s ease;
+  }
+  .bar-fill.gray { background: linear-gradient(90deg, #666, #888); }
+  .bar-fill.red { background: linear-gradient(90deg, #f87171, #dc2626); }
+
+  /* FLOW */
+  .flow-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .flow-card {
+    background: #161616;
+    border-radius: 14px;
+    padding: 24px;
+    border: 1px solid #262626;
+  }
+  .flow-num {
+    width: 32px; height: 32px;
+    background: #FFEB00;
+    color: #000;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .flow-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+  .flow-desc { font-size: 13px; color: #888; line-height: 1.5; }
+
+  /* SWOT */
+  .swot-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 20px;
+  }
+  .swot-box {
+    background: #141414;
+    border-radius: 16px;
+    padding: 32px;
+    border-left: 4px solid #4ade80;
+  }
+  .swot-box.weak { border-left-color: #f87171; }
+  .swot-head { font-size: 20px; font-weight: 800; margin-bottom: 20px; color: #fff; }
+  .swot-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .swot-list li {
+    padding-left: 26px;
+    position: relative;
+    color: #ccc;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .swot-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #4ade80;
+    font-weight: 700;
+  }
+  .swot-box.weak .swot-list li::before { content: '✕'; color: #f87171; }
+  .swot-item-title { color: #fff; font-weight: 700; display: block; margin-bottom: 4px; }
+
+  /* TIMELINE */
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+    margin-top: 20px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: #262626;
+  }
+  .time-item { position: relative; padding-bottom: 32px; }
+  .time-item:last-child { padding-bottom: 0; }
+  .time-dot {
+    position: absolute;
+    left: -28px;
+    top: 4px;
+    width: 16px;
+    height: 16px;
+    background: #FFEB00;
+    border-radius: 50%;
+    border: 3px solid #0d0d0d;
+  }
+  .time-year { font-size: 14px; color: #FFEB00; font-weight: 700; margin-bottom: 4px; }
+  .time-title { font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .time-desc { font-size: 14px; color: #888; }
+
+  /* PATTERN FLOW */
+  .pattern-flow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: #141414;
+    border-radius: 16px;
+    padding: 40px 24px;
+    margin: 20px 0 40px;
+  }
+  .pattern-node {
+    background: #1f1f1f;
+    border: 2px solid #FFEB00;
+    color: #FFEB00;
+    padding: 14px 28px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  .pattern-arrow { color: #FFEB00; font-size: 24px; font-weight: 800; }
+  .pattern-cases {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .pattern-case {
+    background: #141414;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid #262626;
+  }
+  .pattern-flag { font-size: 24px; margin-bottom: 6px; }
+  .pattern-name { font-size: 14px; font-weight: 700; color: #fff; }
+  .pattern-detail { font-size: 12px; color: #888; margin-top: 4px; }
+
+  /* INSIGHT */
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .insight-card {
+    background: linear-gradient(135deg, #1a1a1a 0%, #141414 100%);
+    border-radius: 16px;
+    padding: 32px 28px;
+    border: 1px solid #262626;
+    position: relative;
+    overflow: hidden;
+  }
+  .insight-num {
+    position: absolute;
+    top: 20px; right: 24px;
+    font-size: 64px;
+    font-weight: 900;
+    color: #1f1f1f;
+    line-height: 1;
+  }
+  .insight-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: #FFEB00;
+    position: relative;
+  }
+  .insight-body { color: #bbb; font-size: 14px; line-height: 1.6; position: relative; }
+
+  /* AI STRATEGY */
+  .ai-flow {
+    background: linear-gradient(135deg, #FFEB00 0%, #FFD500 100%);
+    color: #000;
+    border-radius: 20px;
+    padding: 48px 40px;
+    text-align: center;
+    margin: 20px 0;
+  }
+  .ai-flow-steps {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 24px 0;
+  }
+  .ai-step {
+    background: #000;
+    color: #FFEB00;
+    padding: 16px 24px;
+    border-radius: 12px;
+    font-weight: 700;
+  }
+  .ai-arrow { font-size: 24px; font-weight: 800; color: #000; }
+  .ai-quote {
+    font-size: 22px;
+    font-weight: 800;
+    color: #000;
+    margin-top: 16px;
+    line-height: 1.3;
+  }
+
+  /* COMPETITOR DEEP */
+  .comp-deep-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .comp-deep {
+    background: #141414;
+    border-radius: 16px;
+    padding: 28px;
+    border: 1px solid #262626;
+  }
+  .comp-deep-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .comp-deep-name { font-size: 22px; font-weight: 800; color: #fff; }
+  .comp-deep-tag { font-size: 11px; color: #FFEB00; background: rgba(255,235,0,0.1); padding: 4px 8px; border-radius: 6px; }
+  .comp-deep-id { font-size: 14px; color: #999; margin-bottom: 16px; font-style: italic; }
+  .comp-block { margin-bottom: 14px; }
+  .comp-block-label { font-size: 12px; color: #888; margin-bottom: 4px; font-weight: 600; letter-spacing: 0.5px; }
+  .comp-block-text { font-size: 14px; color: #ddd; line-height: 1.5; }
+  .comp-block.pro .comp-block-label { color: #4ade80; }
+  .comp-block.con .comp-block-label { color: #f87171; }
+
+  /* BENCHMARK */
+  .bench-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .bench-card {
+    background: linear-gradient(135deg, #1f1a08 0%, #141414 100%);
+    border-radius: 16px;
+    padding: 32px 28px;
+    border-left: 4px solid #FFEB00;
+  }
+  .bench-flag { font-size: 32px; margin-bottom: 12px; }
+  .bench-name { font-size: 22px; font-weight: 800; color: #FFEB00; margin-bottom: 6px; }
+  .bench-tag { font-size: 13px; color: #aaa; margin-bottom: 16px; font-style: italic; }
+  .bench-section { margin-bottom: 14px; }
+  .bench-section-label { font-size: 12px; color: #888; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.5px; }
+  .bench-section-text { font-size: 14px; color: #ddd; line-height: 1.5; }
+
+  /* IMPROVEMENT IDEA */
+  .idea-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .idea-item {
+    background: #141414;
+    border-radius: 14px;
+    padding: 24px 28px;
+    border-left: 3px solid #FFEB00;
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .idea-num {
+    font-size: 38px;
+    font-weight: 900;
+    color: #FFEB00;
+    line-height: 1;
+  }
+  .idea-content { }
+  .idea-title { font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+  .idea-problem { font-size: 13px; color: #f87171; margin-bottom: 6px; }
+  .idea-proposal { font-size: 14px; color: #bbb; line-height: 1.5; }
+
+  /* STORY */
+  .story-block {
+    background: #141414;
+    border-radius: 16px;
+    padding: 36px 32px;
+    margin-bottom: 20px;
+    border: 1px solid #262626;
+  }
+  .story-quote {
+    font-size: 20px;
+    font-weight: 700;
+    color: #FFEB00;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .story-text { font-size: 15px; color: #ccc; line-height: 1.7; }
+  .story-attr { font-size: 13px; color: #888; margin-top: 8px; }
+
+  /* FOOTER */
+  footer {
+    padding: 60px 24px;
+    text-align: center;
+    background: #0a0a0a;
+    color: #555;
+    font-size: 13px;
+  }
+  footer a { color: #FFEB00; text-decoration: none; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .hero { padding: 80px 20px 60px; }
+    .hero h1 { font-size: 36px; }
+    .hero p { font-size: 16px; }
+    .section-title { font-size: 30px; }
+    section { padding: 60px 20px; }
+    .swot-grid { grid-template-columns: 1fr; }
+    .kpi-value { font-size: 28px; }
+    .pattern-flow { padding: 24px 16px; }
+    .pattern-node { padding: 10px 18px; font-size: 14px; }
+    .idea-item { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  /* SCROLL ANIMATION */
+  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s, transform 0.6s; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <span class="hero-eyebrow">KAKAOPAY · BM DEEP DIVE</span>
+  <h1>카카오페이는 어떻게<br>'수익성 핀테크'로 진화했는가</h1>
+  <p>결제→금융→데이터로 이어지는 수직 계열화 구조와 AI 네이티브 전략 종합 분석</p>
+  <div class="team-chips">
+    <span class="team-chip">수연 · 수익구조/사업전략</span>
+    <span class="team-chip">장송이 · 핵심기능/사용흐름</span>
+    <span class="team-chip">김태훈 · 경쟁서비스 분석</span>
+    <span class="team-chip">이지혜 · 시장환경/핀테크 흐름</span>
+  </div>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <div class="hero-meta-label">분석 시점</div>
+      <div class="hero-meta-value">2025년 실적 기준</div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="hero-meta-label">팀 분담</div>
+      <div class="hero-meta-value">4개 파트 · 65페이지</div>
+    </div>
+    <div class="hero-meta-item">
+      <div class="hero-meta-label">시각화</div>
+      <div class="hero-meta-value">2026.05.14</div>
+    </div>
+  </div>
+</header>
+
+<!-- SECTION 1: 핵심 요약 (수연) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">01 · EXECUTIVE SUMMARY</span><span class="section-author">수연</span>
+    <h2 class="section-title">상장 이후 첫 흑자<br>핀테크 2.0의 시작</h2>
+    <p class="section-sub">2025년 카카오페이는 "트래픽 중심 핀테크"에서 "수익성 중심 핀테크"로 전환한 대표 사례가 되었다. 결제로 확보한 트래픽을 증권·보험·대출로 전이시키는 수직 계열화 전략이 작동하기 시작했다.</p>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">연간 거래액 (TPV)</div>
+        <div class="kpi-value">185.6조</div>
+        <div class="kpi-delta">↑ +11% YoY</div>
+        <div class="kpi-note">오프라인 +43%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">연간 매출액</div>
+        <div class="kpi-value">9,584억</div>
+        <div class="kpi-delta">↑ +25% YoY</div>
+        <div class="kpi-note">금융 매출 비중 40%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">영업이익</div>
+        <div class="kpi-value">504억</div>
+        <div class="kpi-delta">★ 흑자 전환</div>
+        <div class="kpi-note">상장 이후 첫 연간 흑자</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">EBITDA</div>
+        <div class="kpi-value">833억</div>
+        <div class="kpi-delta">수익성 체력 개선</div>
+        <div class="kpi-note">당기순이익 557억</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: 3축 수익 구조 (수연) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">02 · REVENUE STRUCTURE</span><span class="section-author">수연</span>
+    <h2 class="section-title">수익 구조의 3축</h2>
+    <p class="section-sub">결제 = 트래픽 확보용 인프라(저마진). 금융 = 핵심 성장 엔진(고마진). 데이터/플랫폼 = 미래 BM(초고마진). 세 영역의 마진 구조가 완전히 다르다.</p>
+
+    <div class="axis-grid">
+      <div class="axis-card gold">
+        <div class="axis-num">AXIS 01</div>
+        <div class="axis-title">결제 서비스</div>
+        <div class="axis-tag">트래픽 확보용 인프라</div>
+        <div class="axis-desc">사용자 유입, 반복 사용, 데이터 확보의 입구. 마진은 낮지만 모든 것의 시작점.</div>
+        <div class="axis-stats">
+          <div class="axis-stat"><span class="axis-stat-key">가맹점 수수료</span><span class="axis-stat-val">2.0~3.5%</span></div>
+          <div class="axis-stat"><span class="axis-stat-key">실제 순마진</span><span class="axis-stat-val">1~2%</span></div>
+          <div class="axis-stat"><span class="axis-stat-key">매출 비중</span><span class="axis-stat-val">54.06%</span></div>
+        </div>
+      </div>
+      <div class="axis-card silver">
+        <div class="axis-num">AXIS 02</div>
+        <div class="axis-title">금융 서비스</div>
+        <div class="axis-tag">고마진 핵심 엔진</div>
+        <div class="axis-desc">증권·보험·대출 중개·자산관리. 결제 데이터를 활용해 고객 LTV를 극대화한다.</div>
+        <div class="axis-stats">
+          <div class="axis-stat"><span class="axis-stat-key">마진 수준</span><span class="axis-stat-val">10~20%</span></div>
+          <div class="axis-stat"><span class="axis-stat-key">대출 수수료</span><span class="axis-stat-val">평균 0.54%</span></div>
+          <div class="axis-stat"><span class="axis-stat-key">매출 비중</span><span class="axis-stat-val">약 40% (+59%)</span></div>
+        </div>
+      </div>
+      <div class="axis-card bronze">
+        <div class="axis-num">AXIS 03</div>
+        <div class="axis-title">플랫폼/데이터</div>
+        <div class="axis-tag">초고마진 미래 BM</div>
+        <div class="axis-desc">마이데이터 2,000만 명 기반 타겟팅 광고. "실제 구매 가능성 기반 광고"가 가능한 유일한 플랫폼.</div>
+        <div class="axis-stats">
+          <div class="axis-stat"><span class="axis-stat-key">클릭률</span><span class="axis-stat-val">3배 증가</span></div>
+          <div class="axis-stat"><span class="axis-stat-key">구매 전환율</span><span class="axis-stat-val">2배 증가</span></div>
+          <div class="axis-stat"><span class="axis-stat-key">광고 매출</span><span class="axis-stat-val">+87% YoY</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: 매출 구성 변화 (수연) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">03 · SHIFT</span><span class="section-author">수연</span>
+    <h2 class="section-title">결제 → 금융으로<br>수익 무게중심 이동</h2>
+    <p class="section-sub">2024년 → 2025년, 결제 매출 비중은 줄고 금융 매출 비중이 폭발적으로 확대되었다. "트래픽 비즈니스"에서 "데이터 자본주의"로의 구조적 전환.</p>
+
+    <div class="bar-comparison">
+      <div class="bar-row">
+        <div class="bar-label"><span class="bar-name">결제 서비스 (2024)</span><span class="bar-value">63.95%</span></div>
+        <div class="bar-track"><div class="bar-fill gray" style="width: 63.95%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span class="bar-name">결제 서비스 (2025) ↓</span><span class="bar-value">54.06%</span></div>
+        <div class="bar-track"><div class="bar-fill gray" style="width: 54.06%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span class="bar-name">금융 서비스 (2024)</span><span class="bar-value">약 25%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width: 25%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label"><span class="bar-name">금융 서비스 (2025) ↑</span><span class="bar-value">약 40%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width: 40%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: 자회사 흑자 (수연) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">04 · SUBSIDIARIES</span><span class="section-author">수연</span>
+    <h2 class="section-title">자회사 흑자 전환의 동력</h2>
+    <p class="section-sub">증권·보험 자회사의 실적 개선이 전사 흑자의 핵심 동력. 특히 카카오페이증권은 '효자 자회사'로 변모하며 수익 구조를 한 단계 끌어올렸다.</p>
+
+    <div class="axis-grid">
+      <div class="axis-card gold">
+        <div class="axis-num">증권</div>
+        <div class="axis-title">카카오페이증권</div>
+        <div class="axis-tag">2025년 흑자 전환</div>
+        <div class="axis-desc">서학개미 포섭 전략으로 해외주식 거래 폭증. 토스증권과의 격차는 여전하지만 빠른 추격.</div>
+        <div class="axis-stats">
+          <div class="axis-stat"><span class="axis-stat-key">연간 매출</span><span class="axis-stat-val">2,420억원</span></div>
+          <div class="axis-stat"><span class="axis-stat-key">영업이익</span><span class="axis-stat-val">427억원</span></div>
+          <div class="axis-stat"><span class="axis-stat-key">주식 거래액</span><span class="axis-stat-val">45조 (+159%)</span></div>
+          <div class="axis-stat"><span class="axis-stat-key">예탁 자산</span><span class="axis-stat-val">9.3조 (+139%)</span></div>
+        </div>
+      </div>
+      <div class="axis-card silver">
+        <div class="axis-num">보험</div>
+        <div class="axis-title">카카오페이손해보험</div>
+        <div class="axis-tag">아직 적자, 전략적 투자</div>
+        <div class="axis-desc">미니보험에서 장기보장성으로 전환 중. CSM 확보가 향후 기업가치의 핵심 변수.</div>
+        <div class="axis-stats">
+          <div class="axis-stat"><span class="axis-stat-key">원수보험료</span><span class="axis-stat-val">196억 (+87%)</span></div>
+          <div class="axis-stat"><span class="axis-stat-key">정기납 비중</span><span class="axis-stat-val">27.7%</span></div>
+          <div class="axis-stat"><span class="axis-stat-key">1Q25 영업손실</span><span class="axis-stat-val">137억원</span></div>
+          <div class="axis-stat"><span class="axis-stat-key">주력</span><span class="axis-stat-val">해외여행·자녀·휴대폰</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: 카카오 탄생 배경 (카카오 공식) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">05 · ORIGIN STORY</span><span class="section-author">카카오 공식</span>
+    <h2 class="section-title">카카오페이는 어떻게 탄생했나</h2>
+    <p class="section-sub">"왜 모바일에서 물건 하나 사는데 열여덟 단계나 거쳐야 하지?" 2014년, 알렉스(Alex)의 작은 질문에서 시작됐다.</p>
+
+    <div class="story-block">
+      <div class="story-quote">"문지방이 닳도록 여덟 개 카드사와 금융 당국을 찾아 다녔다"</div>
+      <div class="story-text">카카오를 잠재적 파트너가 아닌, 경쟁자 혹은 침입자로 인식한 신용카드사들과 미팅 약속을 잡는 것조차 쉽지 않았다. 1년 3개월 동안 카드사를 설득했지만, 서비스 오픈 하루 전 상당수 카드사가 돌연 불참을 선언하기도 했다.</div>
+      <div class="story-attr">— 알렉스, 카카오페이 CEO</div>
+    </div>
+
+    <div class="story-block">
+      <div class="story-quote">"지금의 비즈니스 구조와 형상은 서비스 출시 때부터 그리고 있었어요"</div>
+      <div class="story-text">기존 금융 회사들이 중요하게 생각하지 않던, 많은 이용자들이 모이게끔 하는데 집중해서 발걸음을 뗐기에 필연적으로 적자를 감당해야 하는 사업 구조죠. 카카오는 이런 비즈니스 구조를 이해하고 감내하는 회사예요. 반면 다른 회사들은 CEO 임기 내 성과를 내야 하죠. 우리가 일관성 있게 인내심을 갖고 움직일 수 있었던 이유입니다.</div>
+    </div>
+
+    <div class="story-block">
+      <div class="story-quote">"금전적 이득을 주거나, 시간을 아껴주거나, 재미가 있거나"</div>
+      <div class="story-text">알렉스의 사업 기준. 셋 중 한두 개에 해당된다면 도전할 가치가 있다. 결제·송금을 인터넷 서비스의 '트래픽'과 같이 여긴 것 — 기존 금융 기업들이 생각하던 사업 우선순위와는 정 반대의 행보였다. <strong style="color:#FFEB00">2017년 4월 3일</strong>, 알리바바그룹 앤트파이낸셜로부터 2억 달러 투자를 유치하고 카카오페이 주식회사로 독립했다.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: 경쟁사 비교 (수연) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">06 · COMPETITIVE LANDSCAPE</span><span class="section-author">수연</span>
+    <h2 class="section-title">카카오페이 vs 토스 vs 네이버페이</h2>
+    <p class="section-sub">세 회사는 출발점이 다르고 강점도 다르다. 결국엔 모두 "슈퍼앱"으로 수렴 중이지만, 각자의 핵심 자산을 레버리지하는 방식이 결정적 차이를 만든다.</p>
+
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>항목</th>
+          <th>카카오페이</th>
+          <th>토스</th>
+          <th>네이버페이</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>출발 자산</td>
+          <td>카카오톡 메신저 (4,800만)</td>
+          <td>송금 UX 혁신</td>
+          <td>네이버 쇼핑·포털</td>
+        </tr>
+        <tr>
+          <td>연결 매출 (2025)</td>
+          <td>9,584억원</td>
+          <td>2조 6,983억원<span class="badge-1st">1위</span></td>
+          <td>1조 6,907억원</td>
+        </tr>
+        <tr>
+          <td>영업이익</td>
+          <td>504억 (흑자)</td>
+          <td>3,360억 (흑자)</td>
+          <td>부문 성장 지속</td>
+        </tr>
+        <tr>
+          <td>금융 매출 비중</td>
+          <td>약 40%</td>
+          <td>65.8%<span class="badge-1st">1위</span></td>
+          <td>결제 중심 다각화</td>
+        </tr>
+        <tr>
+          <td>대출 수수료율</td>
+          <td>평균 0.54%</td>
+          <td>평균 0.28%</td>
+          <td>정보 미공개</td>
+        </tr>
+        <tr>
+          <td>핵심 동력</td>
+          <td>카톡 생태계, 증권/보험 수직계열</td>
+          <td>해외주식 브로커리지, 광고</td>
+          <td>스마트스토어 연계, 외부 결제</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SECTION 7: 경쟁사 UX 심층 (김태훈) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">07 · UX DEEP DIVE</span><span class="section-author">김태훈</span>
+    <h2 class="section-title">각 간편결제 서비스별<br>핵심 UX/UI 및 차별점</h2>
+    <p class="section-sub">"왜 사용자는 카카오페이를 선택하는가?" 다른 서비스들은 모두 정산 과정 내부의 논리(계산을 얼마나 편하게 할 것인가)에만 집중하지만, 카카오페이의 진짜 무기는 정산이 벌어지는 <strong style="color:#FFEB00">맥락(Context)의 장악</strong>이다.</p>
+
+    <div class="comp-deep-grid">
+      <div class="comp-deep">
+        <div class="comp-deep-head">
+          <div class="comp-deep-name">Toss</div>
+          <div class="comp-deep-tag">송금 UX 1위</div>
+        </div>
+        <div class="comp-deep-id">"극강의 미니멀리즘과 목적 지향적 송금"</div>
+        <div class="comp-block pro">
+          <div class="comp-block-label">★ 강점</div>
+          <div class="comp-block-text">낮은 인지적 부하. 한 화면에 하나의 질문(One Thing Per Page). 직관적 데이터 시각화로 사후 관리 편함.</div>
+        </div>
+        <div class="comp-block con">
+          <div class="comp-block-label">⚠ 한계</div>
+          <div class="comp-block-text">높은 앱 전환 비용(App Switching Cost). 정산은 카톡 대화 중에 발생하지만, 토스는 대화방을 벗어나 앱을 새로 구동해야 함.</div>
+        </div>
+      </div>
+
+      <div class="comp-deep">
+        <div class="comp-deep-head">
+          <div class="comp-deep-name">Naver Pay</div>
+          <div class="comp-deep-tag">결제 점유 1위 21.5%</div>
+        </div>
+        <div class="comp-deep-id">"쇼핑 생태계 중심의 범용성"</div>
+        <div class="comp-block pro">
+          <div class="comp-block-label">★ 강점</div>
+          <div class="comp-block-text">네이버 쇼핑이라는 막강한 사용처와 강력한 포인트 적립(Lock-in) 혜택.</div>
+        </div>
+        <div class="comp-block con">
+          <div class="comp-block-label">⚠ 한계</div>
+          <div class="comp-block-text">깊은 화면 뎁스(Depth). 정보 위계가 '쇼핑/내 자산'에 맞춰져, P2P 송금/정산까지의 과정이 김.</div>
+        </div>
+      </div>
+
+      <div class="comp-deep">
+        <div class="comp-deep-head">
+          <div class="comp-deep-name">PAYCO</div>
+          <div class="comp-deep-tag">니치 혜택</div>
+        </div>
+        <div class="comp-deep-id">"특정 혜택 중심의 파편화된 지갑"</div>
+        <div class="comp-block pro">
+          <div class="comp-block-label">★ 강점</div>
+          <div class="comp-block-text">캠퍼스·식권·오프라인 결제 등 특정 타겟(대학생·직장인 식권)에 독보적 혜택.</div>
+        </div>
+        <div class="comp-block con">
+          <div class="comp-block-label">⚠ 한계</div>
+          <div class="comp-block-text">시각적 피로도. 홈 화면에 쿠폰·이벤트·금융 상품 등 너무 많은 정보. 친구와 돈을 나누는 가벼운 소셜 장부로 쓰기엔 진입 동기 약함.</div>
+        </div>
+      </div>
+
+      <div class="comp-deep">
+        <div class="comp-deep-head">
+          <div class="comp-deep-name">시중은행 앱</div>
+          <div class="comp-deep-tag">레거시 금융</div>
+        </div>
+        <div class="comp-deep-id">"가장 높은 신뢰도, 가장 무거운 인터랙션"</div>
+        <div class="comp-block pro">
+          <div class="comp-block-label">★ 강점</div>
+          <div class="comp-block-text">큰 금액을 송금할 때 사용자가 느끼는 심리적 안정감과 신뢰도 1위.</div>
+        </div>
+        <div class="comp-block con">
+          <div class="comp-block-label">⚠ 한계</div>
+          <div class="comp-block-text">컨텍스트의 완전한 부재. 대화방에서 계좌번호 복사→앱 켜기→생체인증으로 이어지는 일련의 과정이 '무거운 과업(Task)'.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 8: 벤치마킹 (김태훈) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">08 · BENCHMARK</span><span class="section-author">김태훈</span>
+    <h2 class="section-title">카카오페이 정산하기<br>벤치마킹 3선</h2>
+    <p class="section-sub">"거래가 끝나면 관계도 끝난다"는 카카오페이의 구조적 단절. 업종은 달라도 같은 구조적 문제를 푼 서비스에서 배운다.</p>
+
+    <div class="bench-grid">
+      <div class="bench-card">
+        <div class="bench-flag">🇺🇸</div>
+        <div class="bench-name">Splitwise</div>
+        <div class="bench-tag">정산 관계의 지속성 설계</div>
+        <div class="bench-section">
+          <div class="bench-section-label">무엇을 배울까</div>
+          <div class="bench-section-text">"정산이 끝났다"는 개념 자체를 없애버림. 친구 그룹 안에서 돈의 흐름이 누적 장부로 계속 살아있음.</div>
+        </div>
+        <div class="bench-section">
+          <div class="bench-section-label">카카오페이 적용</div>
+          <div class="bench-section-text">자주 함께하는 그룹(동창·팀원·룸메이트)을 상시 정산 그룹으로 관리. 매번 새로 정산 요청하는 대신 <strong style="color:#FFEB00">누적 잔액 개념</strong> 도입.</div>
+        </div>
+      </div>
+
+      <div class="bench-card">
+        <div class="bench-flag">☕</div>
+        <div class="bench-name">스타벅스 앱</div>
+        <div class="bench-tag">잔액 생태계 내 순환 설계</div>
+        <div class="bench-section">
+          <div class="bench-section-label">무엇을 배울까</div>
+          <div class="bench-section-text">선불 충전금이 생태계 안에서만 쓰이도록 설계 — 업계에서 "사실상 은행"이라 불릴 정도. 충전이 곧 혜택, 잔액이 쌓이는 것 자체가 보상.</div>
+        </div>
+        <div class="bench-section">
+          <div class="bench-section-label">카카오페이 적용</div>
+          <div class="bench-section-text">정산받은 돈을 출금하지 않고 카카오페이 머니로 두면 혜택. "정산받은 그대로 두면 페이포인트 1% 적립" 같은 잔류 넛지. <strong style="color:#FFEB00">선불충전금 5,835억</strong>을 더 키울 직접 전략.</div>
+        </div>
+      </div>
+
+      <div class="bench-card">
+        <div class="bench-flag">🥕</div>
+        <div class="bench-name">당근마켓</div>
+        <div class="bench-tag">거래 후 관계 재활성화</div>
+        <div class="bench-section">
+          <div class="bench-section-label">무엇을 배울까</div>
+          <div class="bench-section-text">"거래가 끝나면 관계도 끝난다"는 구조적 단절을 동네 커뮤니티(동네생활)로 해결. 거래 완료 후 같은 동네 사람이라는 연결이 남음.</div>
+        </div>
+        <div class="bench-section">
+          <div class="bench-section-label">카카오페이 적용</div>
+          <div class="bench-section-text">정산 완료 후 "이 그룹과 다음 약속 잡기" 같은 그룹 재활성화 넛지. 정산 히스토리를 <strong style="color:#FFEB00">"우리 이번 달 얼마나 같이 밥 먹었나"</strong> 같은 관계 데이터로 재해석.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 9: 5개 핵심 사용 흐름 (장송이) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">09 · IA & USER FLOW</span><span class="section-author">장송이</span>
+    <h2 class="section-title">왜 카카오페이는 '쉬워 보일까?'</h2>
+    <p class="section-sub">5개 핵심 흐름에서 동일한 원리가 반복 작동한다: <strong style="color:#FFEB00">"선택 단계를 줄이고, 친숙한 카톡 인프라를 재사용해, 사용자의 상태값(잔액·인증)을 항상 미리 준비해두는 것"</strong></p>
+
+    <div class="flow-grid">
+      <div class="flow-card">
+        <div class="flow-num">1</div>
+        <div class="flow-title">오프라인 결제</div>
+        <div class="flow-desc">QR·바코드·NFC. 결제 탭 더블탭 → 생체 인증 → 자동 적립까지 5단계로 완결</div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-num">2</div>
+        <div class="flow-title">송금</div>
+        <div class="flow-desc">카톡 친구 그래프를 그대로 송금 리스트로 재사용. 계좌번호 입력 우회. 5일 후 자동 환불</div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-num">3</div>
+        <div class="flow-title">청구서 + 자동결제</div>
+        <div class="flow-desc">한 번 설정 시 매월 자동 수신·결제. 알림톡이 납부 트리거 역할</div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-num">4</div>
+        <div class="flow-title">투자·금융상품</div>
+        <div class="flow-desc">페이머니가 그대로 예수금으로 연결. 최소 1,000원부터 소수점 매수 가능</div>
+      </div>
+      <div class="flow-card">
+        <div class="flow-num">5</div>
+        <div class="flow-title">인증·마이데이터</div>
+        <div class="flow-desc">PKI+블록체인 인증서가 카톡에 저장. 100+ 기관 단일 인증. 2~3년 유효</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 10: 강점 vs 페인포인트 (장송이) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">10 · STRENGTHS & PAIN POINTS</span><span class="section-author">장송이</span>
+    <h2 class="section-title">강점 6 vs 페인포인트 6</h2>
+    <p class="section-sub">카카오톡 인프라가 가장 큰 강점인 동시에 약점이 된다. 카톡 친구가 아닌 사람과의 정산은 7년째 본질적 개선이 없다.</p>
+
+    <div class="swot-grid">
+      <div class="swot-box">
+        <div class="swot-head">★ 강점 6가지</div>
+        <ul class="swot-list">
+          <li><span class="swot-item-title">카카오톡 인프라 활용</span>친구 그래프·알림톡·채팅방을 별도 학습 없이 즉시 사용</li>
+          <li><span class="swot-item-title">단일 인증 통과</span>결제·송금·인증서·투자가 같은 비밀번호/생체 인증</li>
+          <li><span class="swot-item-title">상태값 사전 준비</span>페이머니 잔액, 등록 카드, 자산이 항상 미리 로딩됨</li>
+          <li><span class="swot-item-title">24/365 비대면</span>청구서 납부·인증서 발급·계좌 개설 모두 영업시간 무관</li>
+          <li><span class="swot-item-title">수동 작업의 자동화</span>자동 적립·송금·납부·거스름돈 자동 투자</li>
+          <li><span class="swot-item-title">소액 진입장벽 제거</span>1,000원 펀드, 페이머니 단위 결제로 첫 사용 부담 최소화</li>
+        </ul>
+      </div>
+      <div class="swot-box weak">
+        <div class="swot-head">⚠ 페인포인트 6가지</div>
+        <ul class="swot-list">
+          <li><span class="swot-item-title">IA 복잡성 누적</span>"간편결제"라는 말이 무색할 만큼 UI 복잡, 변경 잦음</li>
+          <li><span class="swot-item-title">결제 화면 인터럽트</span>매장에서 상품 찍을 때마다 화면 잠겨 재인증 필요</li>
+          <li><span class="swot-item-title">이용약관 분리 동의</span>서비스마다 약관을 따로 받아 신규 온보딩이 길어짐</li>
+          <li><span class="swot-item-title">위젯 한정성</span>안드로이드 위젯이 4×2 크기 하나뿐, 빠른 진입점 부족</li>
+          <li><span class="swot-item-title">증권 UI 잦은 변경</span>호가창·체결강도 등 핵심 정보 배치가 자주 바뀜</li>
+          <li><span class="swot-item-title">명칭 혼동</span>"카카오 인증서"와 "카카오페이 인증서"가 서로 다른 서비스</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 11: 개선 아이디어 7가지 (장송이) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">11 · IMPROVEMENT IDEAS</span><span class="section-author">장송이</span>
+    <h2 class="section-title">개선 아이디어 7가지</h2>
+    <p class="section-sub">실제 페인포인트를 어떻게 풀어낼 것인가. 7가지 구조적 제안.</p>
+
+    <div class="idea-list">
+      <div class="idea-item">
+        <div class="idea-num">01</div>
+        <div class="idea-content">
+          <div class="idea-title">Quick Action 위젯 시스템</div>
+          <div class="idea-problem">문제: 안드로이드 위젯이 4×2 단일 크기뿐</div>
+          <div class="idea-proposal">1×1, 2×1, 2×2 다양한 크기로 제공. 송금·스캔·받기·매장결제를 개별 위젯으로 분리. 가장 자주 쓰는 기능 1개만 홈 화면에 꺼낼 수 있도록 구성</div>
+        </div>
+      </div>
+
+      <div class="idea-item">
+        <div class="idea-num">02</div>
+        <div class="idea-content">
+          <div class="idea-title">결제 흐름 중 세션 유지 모드</div>
+          <div class="idea-problem">문제: 매장에서 상품 하나 찍을 때마다 재인증</div>
+          <div class="idea-proposal">매장에서 여러 상품 연속 스캔 시 첫 인증 후 60초간 결제 화면을 유지하는 연속 결제 모드. 줄 서 있는 사용자 페인 포인트 직접 해결</div>
+        </div>
+      </div>
+
+      <div class="idea-item">
+        <div class="idea-num">03</div>
+        <div class="idea-content">
+          <div class="idea-title">통합 약관 동의 + 점진적 권한 요청</div>
+          <div class="idea-problem">문제: 각 서비스마다 약관 동의 분리</div>
+          <div class="idea-proposal">초기 가입 시 핵심 5개 서비스만 일괄 동의. 나머지 서비스는 처음 진입할 때 한 줄 동의로 즉시 활성화 (Progressive Permission 모델)</div>
+        </div>
+      </div>
+
+      <div class="idea-item">
+        <div class="idea-num">04</div>
+        <div class="idea-content">
+          <div class="idea-title">IA를 목적 중심으로 재구성</div>
+          <div class="idea-problem">문제: 기능별 탭 구조로 인한 IA 복잡성</div>
+          <div class="idea-proposal">현재 결제·자산·증권 등 기능별 탭에 추가로 쓰기·모으기·관리하기·대비하기 같은 목적별 탭 병행. 헤비 유저는 기능 모드, 라이트 유저는 목적 모드 선택</div>
+        </div>
+      </div>
+
+      <div class="idea-item">
+        <div class="idea-num">05</div>
+        <div class="idea-content">
+          <div class="idea-title">페이아이(AI) 횡단 진입점</div>
+          <div class="idea-problem">문제: IA 깊은 곳의 기능 발견 어려움</div>
+          <div class="idea-proposal">모든 탭에서 호출 가능한 플로팅 AI 버튼. "이번 달 카드값 많이 나왔는데 어떻게 줄여?" 같은 자연어 질문으로 IA 깊은 곳의 기능을 직접 끌어오기</div>
+        </div>
+      </div>
+
+      <div class="idea-item">
+        <div class="idea-num">06</div>
+        <div class="idea-content">
+          <div class="idea-title">명칭 통일 · 학습 비용 절감</div>
+          <div class="idea-problem">문제: 카카오 인증서 vs 카카오페이 인증서 혼동</div>
+          <div class="idea-proposal">카카오 인증서와 카카오페이 인증서의 통합 또는 명확한 사용처 라벨링. "이 인증서로 OO에서 로그인" 식의 사용처 큐레이션 화면 신설</div>
+        </div>
+      </div>
+
+      <div class="idea-item">
+        <div class="idea-num">07</div>
+        <div class="idea-content">
+          <div class="idea-title">첫 사용자 온보딩 시나리오 라이브러리</div>
+          <div class="idea-problem">문제: 풍부한 기능이 있지만 신규 사용자가 무엇부터 해야 할지 모름</div>
+          <div class="idea-proposal">"편의점에서 첫 결제하기" · "친구에게 1만원 보내기" · "통신비 자동납부 걸기" 등 5분짜리 가이드 투어 제공. 목적별 1회성 투어로 카카오페이의 가치를 5분 안에 경험</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 12: 글로벌 패턴 (이지혜) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">12 · GLOBAL PATTERN</span><span class="section-author">이지혜</span>
+    <h2 class="section-title">메신저 → 페이 → 슈퍼앱</h2>
+    <p class="section-sub">이건 카카오만의 길이 아니라 글로벌 공식이다. "신용카드 보급이 늦거나 친구 간 송금이 불편한 나라일수록 메신저 기반 페이가 폭발적으로 성장한다."</p>
+
+    <div class="pattern-flow">
+      <div class="pattern-node">메신저</div>
+      <span class="pattern-arrow">→</span>
+      <div class="pattern-node">결제</div>
+      <span class="pattern-arrow">→</span>
+      <div class="pattern-node">슈퍼앱</div>
+    </div>
+
+    <div class="pattern-cases">
+      <div class="pattern-case">
+        <div class="pattern-flag">🇨🇳</div>
+        <div class="pattern-name">위챗페이</div>
+        <div class="pattern-detail">2013 · MAU 14억</div>
+      </div>
+      <div class="pattern-case">
+        <div class="pattern-flag">🇰🇷</div>
+        <div class="pattern-name">카카오페이</div>
+        <div class="pattern-detail">2014 · 4,800만</div>
+      </div>
+      <div class="pattern-case">
+        <div class="pattern-flag">🇯🇵 🇹🇼</div>
+        <div class="pattern-name">LINE Pay</div>
+        <div class="pattern-detail">2014</div>
+      </div>
+      <div class="pattern-case">
+        <div class="pattern-flag">🇸🇬</div>
+        <div class="pattern-name">GrabPay</div>
+        <div class="pattern-detail">2016 · 슈퍼앱형</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 13: 사용자 변화 3가지 (이지혜) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">13 · USER SHIFT</span><span class="section-author">이지혜</span>
+    <h2 class="section-title">사용자는 어떻게 변하고 있나</h2>
+    <p class="section-sub">금융이 "행위"에서 "배경"으로 이동했다. Z세대는 토스로 옮겨가고 있고, 신세대는 BNPL·후불결제로 진입한다. 미래의 주거래는 지금 결정된다.</p>
+
+    <div class="insight-grid">
+      <div class="insight-card">
+        <div class="insight-num">A</div>
+        <div class="insight-title">행위 → 배경</div>
+        <div class="insight-body">친구한테 톡 보내듯 송금하고, QR 찍듯 결제하고, 잔돈으로 자동 투자. 사용자는 더 이상 "금융 서비스를 쓴다"고 의식하지 않는다. <strong>의식되지 않는 인프라</strong>가 되었다.</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-num">B</div>
+        <div class="insight-title">Z세대의 토스화</div>
+        <div class="insight-body">Z세대 대학생 주거래 1위가 국민은행(20.7%)에서 토스뱅크(22.2%)로 뒤집힘. 간편결제 선택 이유 1위도 "모바일 앱이 편리해서". <strong>5년 뒤 시장의 절반</strong>이 달린 문제.</div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-num">C</div>
+        <div class="insight-title">BNPL 진입 신세대</div>
+        <div class="insight-body">소액후불결제(BNPL)는 씬파일러(thin filer)로 불리는 금융소외계층에게 신용거래의 대안. 빅테크가 후불결제를 내놓는 이유는 <strong>미래 유력 금융 고객 확보</strong>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 14: 카카오페이 약점 4가지 (이지혜) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">14 · CRITICAL WEAKNESSES</span><span class="section-author">이지혜</span>
+    <h2 class="section-title">카카오페이의 4가지 약점</h2>
+    <p class="section-sub">"네이버페이만큼 결제 압도적이지 않다. 토스만큼 금융 혁신적이지 않다. 하지만 카톡 기반의 송금·정산 영역에서는 누구도 못 따라옴." 선두 진영을 지키는 중간자의 약점들.</p>
+
+    <div class="kpi-grid">
+      <div class="kpi-card" style="border-color: #f87171;">
+        <div class="kpi-label">⚠ 약점 1 · 오프라인 결제 밀림</div>
+        <div class="kpi-value" style="color: #f87171;">5.5%</div>
+        <div class="kpi-delta red">↓ 3위</div>
+        <div class="kpi-note">삼성페이 26.1% · 네이버페이 21.5%</div>
+      </div>
+      <div class="kpi-card" style="border-color: #f87171;">
+        <div class="kpi-label">⚠ 약점 2 · Z세대 토스화</div>
+        <div class="kpi-value" style="color: #f87171;">31.9%</div>
+        <div class="kpi-delta red">↓ 토스 33.2%에 역전</div>
+        <div class="kpi-note">Z세대 온라인 간편결제 점유율</div>
+      </div>
+      <div class="kpi-card" style="border-color: #f87171;">
+        <div class="kpi-label">⚠ 약점 3 · 성장률 최하위</div>
+        <div class="kpi-value" style="color: #f87171;">+9.5%</div>
+        <div class="kpi-delta red">↓ 3사 중 꼴찌</div>
+        <div class="kpi-note">네이버 +16% · 토스 +20%</div>
+      </div>
+      <div class="kpi-card" style="border-color: #f87171;">
+        <div class="kpi-label">⚠ 약점 4 · 신뢰 이슈</div>
+        <div class="kpi-value" style="color: #f87171;">59.6억</div>
+        <div class="kpi-delta red">↓ 과징금</div>
+        <div class="kpi-note">개인정보 542억 건 알리페이 무단 제공</div>
+      </div>
+    </div>
+
+    <div style="background: #141414; border-radius: 16px; padding: 32px; margin-top: 32px; border-left: 4px solid #FFEB00;">
+      <div style="font-size: 14px; color: #FFEB00; font-weight: 700; margin-bottom: 12px; letter-spacing: 1px;">🎯 핵심 진단</div>
+      <div style="font-size: 18px; color: #fff; line-height: 1.6;">카카오페이는 <strong>"선두 진영을 지키는 중간자"</strong>. 네이버페이만큼 결제 압도적이지 않고, 토스만큼 금융 혁신적이지 않지만, 카톡 기반의 송금·정산 영역에서는 누구도 못 따라온다. <span style="color:#FFEB00">"우리만의 영역"을 더 깊이 파야 하는 시점.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 15: AI 전략 (수연) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">15 · AI NATIVE</span><span class="section-author">수연</span>
+    <h2 class="section-title">AI 에이전틱 금융으로 진화</h2>
+    <p class="section-sub">단순 챗봇이나 추천 기능 수준이 아니라 "사용자 대신 금융 행동을 수행하는 플랫폼"으로 향한다. Pay-i가 그 진화의 첨병.</p>
+
+    <div class="ai-flow">
+      <div style="font-size: 14px; font-weight: 700; letter-spacing: 1px; margin-bottom: 12px;">AI 시대 플랫폼 경쟁의 진화 단계</div>
+      <div class="ai-flow-steps">
+        <div class="ai-step">검색형 금융</div>
+        <span class="ai-arrow">→</span>
+        <div class="ai-step">추천형 금융</div>
+        <span class="ai-arrow">→</span>
+        <div class="ai-step" style="background:#FFEB00; color:#000; border:3px solid #000;">자동 실행형 금융</div>
+      </div>
+      <div class="ai-quote">"사용자가 묻기 전에 먼저 제안한다"</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Pay-i 학습 데이터</div>
+        <div class="kpi-value">3,100만</div>
+        <div class="kpi-note">사용자 데이터 기반 AI</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">마이데이터 가입자</div>
+        <div class="kpi-value">2,211만</div>
+        <div class="kpi-note">국내 최초 2,000만 돌파</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">페이 데이터</div>
+        <div class="kpi-value">4,206만</div>
+        <div class="kpi-note">결제·소비·위치 통합</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">x402 프로토콜</div>
+        <div class="kpi-value">참여</div>
+        <div class="kpi-note">AI 자동결제 글로벌 표준</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 16: 타임라인 -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">16 · ROADMAP</span><span class="section-author">팀 통합</span>
+    <h2 class="section-title">서비스 진화의 핵심 전환점</h2>
+    <p class="section-sub">2014년 간편결제 출시 이후, 7번의 핵심 전환점을 거쳐 'AI 네이티브 금융 플랫폼'으로 향한다.</p>
+
+    <div class="timeline">
+      <div class="time-item">
+        <div class="time-dot"></div>
+        <div class="time-year">2014</div>
+        <div class="time-title">국내 최초 간편결제 출시</div>
+        <div class="time-desc">카카오톡 4,800만 사용자 기반 활용, 송금·결제 시장 진입</div>
+      </div>
+      <div class="time-item">
+        <div class="time-dot"></div>
+        <div class="time-year">2017</div>
+        <div class="time-title">앤트파이낸셜(알리페이) 2억 달러 투자 유치</div>
+        <div class="time-desc">카카오페이 주식회사로 분사, 전략적 파트너십 체결</div>
+      </div>
+      <div class="time-item">
+        <div class="time-dot"></div>
+        <div class="time-year">2020</div>
+        <div class="time-title">바로투자증권 인수 (현 카카오페이증권)</div>
+        <div class="time-desc">결제 플랫폼에서 금융 플랫폼으로 방향 전환 시작</div>
+      </div>
+      <div class="time-item">
+        <div class="time-dot"></div>
+        <div class="time-year">2021</div>
+        <div class="time-title">카카오페이손해보험 예비 인가 + 상장</div>
+        <div class="time-desc">종합 금융 플랫폼 본격화</div>
+      </div>
+      <div class="time-item">
+        <div class="time-dot"></div>
+        <div class="time-year">2024</div>
+        <div class="time-title">삼성페이(MST) · 제로페이 연동</div>
+        <div class="time-desc">오프라인 결제 커버리지 대폭 확대</div>
+      </div>
+      <div class="time-item">
+        <div class="time-dot"></div>
+        <div class="time-year">2025</div>
+        <div class="time-title">★ 상장 후 첫 연간 흑자 (504억원)</div>
+        <div class="time-desc">금융 매출 비중 40% 달성, 수익 구조 전환 입증</div>
+      </div>
+      <div class="time-item">
+        <div class="time-dot"></div>
+        <div class="time-year">2026~</div>
+        <div class="time-title">AI 네이티브 전환 + 글로벌 확장</div>
+        <div class="time-desc">Pay-i 고도화, 오프라인 결제 월 사용자 1,000만 목표, 스테이블코인·STO 진입</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 17: 2026 가이던스 (수연) -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">17 · 2026 GUIDANCE</span><span class="section-author">수연</span>
+    <h2 class="section-title">2026 미래 성장 동력</h2>
+    <p class="section-sub">"카카오페이의 성패는 AI 금융 에이전트 완성도, 오프라인 결제 침투력, 글로벌 결제 확장, 데이터 활용 경쟁력, 금융 자회사 수익 안정성에 의해 결정될 가능성이 높다."</p>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">전사 매출 가이던스</div>
+        <div class="kpi-value">15~25%</div>
+        <div class="kpi-note">2026년 성장 목표</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">증권 매출 성장</div>
+        <div class="kpi-value">+50%</div>
+        <div class="kpi-note">2025 대비 추가 확대</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">2027년 목표</div>
+        <div class="kpi-value">1,000만</div>
+        <div class="kpi-note">오프라인 결제 월 사용자</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">2026 영업이익 전망</div>
+        <div class="kpi-value">1,037억</div>
+        <div class="kpi-note">전략적 진화의 결과물</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 18: 핵심 인사이트 -->
+<section>
+  <div class="container">
+    <span class="section-eyebrow">18 · KEY INSIGHT</span><span class="section-author">팀 통합</span>
+    <h2 class="section-title">서비스 기획 관점 3가지 결론</h2>
+
+    <div class="insight-grid">
+      <div class="insight-card" style="background: linear-gradient(135deg, #2a2400 0%, #1a1500 100%); border-color: #FFEB00;">
+        <div class="insight-num" style="color: #3a3000;">01</div>
+        <div class="insight-title">결제는 BM이 아니라 유입 장치다</div>
+        <div class="insight-body">결제 자체보다 → 결제를 통해 확보되는 데이터에 진짜 가치가 있다. 저마진 기능으로 트래픽을 확보하고, 고마진 사업으로 연결하는 구조가 핵심.</div>
+      </div>
+      <div class="insight-card" style="background: linear-gradient(135deg, #2a2400 0%, #1a1500 100%); border-color: #FFEB00;">
+        <div class="insight-num" style="color: #3a3000;">02</div>
+        <div class="insight-title">플랫폼은 기능보다 데이터 흐름으로 경쟁한다</div>
+        <div class="insight-body">진짜 경쟁력은 기능 하나가 아니라 데이터가 어떻게 연결되고 어떻게 수익으로 전환되는가다. 기능 모방은 쉬워도 데이터 흐름은 복제하기 어렵다.</div>
+      </div>
+      <div class="insight-card" style="background: linear-gradient(135deg, #2a2400 0%, #1a1500 100%); border-color: #FFEB00;">
+        <div class="insight-num" style="color: #3a3000;">03</div>
+        <div class="insight-title">AI 시대 플랫폼은 '추천'을 넘어 '대행'으로 간다</div>
+        <div class="insight-body">검색 → 추천 → 자동 실행 구조로 이동. 카카오페이 AI 전략은 "사용자 대신 금융 행동을 수행하는 플랫폼" 지향. 향후 AI 플랫폼 설계의 중요한 참고 사례.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL QUOTE -->
+<section style="background: linear-gradient(135deg, #FFEB00 0%, #FFD500 100%); color: #000;">
+  <div class="container" style="text-align: center;">
+    <span class="section-eyebrow" style="color: #000;">FINAL TAKEAWAY</span>
+    <h2 class="section-title" style="color: #000; font-size: 36px; max-width: 900px; margin: 0 auto 32px;">
+      "결제 수단과 혜택의 경계를 허물며<br>
+      가장 편리하고 널리 쓰이는 오프라인 결제 서비스로 진화할 것입니다."
+    </h2>
+    <p style="font-size: 16px; color: #333; font-weight: 600;">— 카카오페이 관계자</p>
+    <div style="margin-top: 40px; font-size: 18px; color: #000; font-weight: 700; line-height: 1.6;">
+      카카오페이는 단순 간편결제 앱이 아니라<br>
+      <span style="font-size: 26px;">"생활 금융 데이터 플랫폼"</span>으로 진화하고 있다.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>카카오페이 비즈니스 모델 심층 분석 · 2025년 실적 기준</div>
+  <div style="margin-top: 8px;">팀 파트: 수연(수익구조) · 장송이(IA·사용흐름) · 김태훈(경쟁서비스) · 이지혜(시장환경) · 카카오 공식(탄생배경)</div>
+  <div style="margin-top: 12px; font-size: 11px;">2026.05.14 시각화 · 65페이지 원문 기반</div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('section').forEach(el => {
+    el.classList.add('fade-in');
+    observer.observe(el);
+  });
+
+  const barObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const fills = entry.target.querySelectorAll('.bar-fill');
+        fills.forEach(fill => {
+          const w = fill.style.width;
+          fill.style.width = '0%';
+          setTimeout(() => fill.style.width = w, 100);
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.bar-comparison').forEach(el => barObserver.observe(el));
+</script>
+
+</body>
+</html>
